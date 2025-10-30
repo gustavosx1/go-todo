@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Tarefas - CRUD Completo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        /* Formulários */
+        .form-section {
+            padding: 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        /* Lista de Todos */
+        .todos-container {
+            padding: 30px;
+        }
+
+        .todo-count {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .todo-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .todo-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .todo-item.completed {
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .todo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .todo-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+            margin-right: 15px;
+        }
+
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .todo-id {
+            background: #6c757d;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .todo-description {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .todo-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-pending {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        /* Modal para edição */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9em;
+            border-top: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Gerenciador de Tarefas</h1>
+            <p>CRUD Completo - Create, Read, Update, Delete</p>
+        </div>
+
+        <!-- Formulário de Criação -->
+        <div class="form-section">
+            <h2>➕ Nova Tarefa</h2>
+            <form action="/create" method="POST">
+                <div class="form-group">
+                    <label for="titulo">Título:</label>
+                    <input type="text" id="titulo" name="titulo" required placeholder="Digite o título da tarefa">
+                </div>
+                <div class="form-group">
+                    <label for="descricao">Descrição:</label>
+                    <textarea id="descricao" name="descricao" rows="3" placeholder="Digite a descrição (opcional)"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Criar Tarefa</button>
+            </form>
+        </div>
+
+        <!-- Lista de Todos -->
+        <div class="todos-container">
+            <div class="todo-count">
+                {{if .}}
+                    {{len .}} tarefa(s) encontrada(s)
+                {{else}}
+                    Nenhuma tarefa encontrada
+                {{end}}
+            </div>
+
+            {{if .}}
+                {{range .}}
+                <div class="todo-item {{if .Completo}}completed{{end}}" id="todo-{{.ID}}">
+                    <div class="todo-header">
+                        <div class="todo-title">{{.Titulo}}</div>
+                        <div class="todo-id">#{{.ID}}</div>
+                    </div>
+                    
+                    {{if .Descricao}}
+                    <div class="todo-description">{{.Descricao}}</div>
+                    {{end}}
+                    
+                    <div class="todo-actions">
+                        <form action="/toggle/{{.ID}}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn {{if .Completo}}btn-warning{{else}}btn-success{{end}}">
+                                {{if .Completo}}⏳ Marcar Pendente{{else}}✅ Marcar Concluído{{end}}
+                            </button>
+                        </form>
+                        
+                        <button type="button" class="btn btn-primary" onclick="openEditModal({{.ID}}, '{{.Titulo}}', '{{.Descricao}}')">
+                            ✏️ Editar
+                        </button>
+                        
+                        <form action="/delete/{{.ID}}" method="POST" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja deletar esta tarefa?')">
+                            <button type="submit" class="btn btn-danger">🗑️ Deletar</button>
+                        </form>
+                    </div>
+                </div>
+                {{end}}
+            {{else}}
+                <div class="empty-state">
+                    <h3>🎉 Nada por aqui!</h3>
+                    <p>Você não tem nenhuma tarefa cadastrada no momento.</p>
+                </div>
+            {{end}}
+        </div>
+
+        <!-- Modal de Edição -->
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeEditModal()">&times;</span>
+                <h2>✏️ Editar Tarefa</h2>
+                <form id="editForm" method="POST">
+                    <div class="form-group">
+                        <label for="editTitulo">Título:</label>
+                        <input type="text" id="editTitulo" name="titulo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDescricao">Descrição:</label>
+                        <textarea id="editDescricao" name="descricao" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">Salvar Alterações</button>
+                    <button type="button" class="btn btn-warning" onclick="closeEditModal()">Cancelar</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Sistema CRUD Completo - Go + PostgreSQL &copy; 2024</p>
+        </div>
+    </div>
+
+    <script>
+        // Modal functions
+        function openEditModal(id, titulo, descricao) {
+            document.getElementById('editTitulo').value = titulo;
+            document.getElementById('editDescricao').value = descricao;
+            document.getElementById('editForm').action = '/update/' + id;
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeEditModal();
+            }
+        }
+    </script>
+</body>
+</html>/html>
